@@ -1,3 +1,19 @@
+# Blog
+
+Personal blog: Astro + Keystatic (local storage mode), deployed to Cloudflare Workers.
+
+## Commands
+
+- Build: `npm run build`
+- Type check: `npx astro check`
+- Deploy: `npm run deploy`
+
+## Notes
+
+- Keystatic (`/keystatic`) is enabled only for `astro dev` (see `astro.config.mjs`); production is fully static.
+- Content schema lives in `keystatic.config.ts`.
+- Specs and plans go in `docs/`.
+
 ## Development
 
 When starting the dev server, use background mode:
