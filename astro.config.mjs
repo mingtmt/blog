@@ -28,6 +28,10 @@ function keystaticDevOnly() {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://blog.btminh-dev.workers.dev',
+  // The site is fully static: no sessions, and images are optimized at build time.
+  // This keeps the adapter from adding SESSION (KV) and IMAGES bindings, which
+  // Worker Previews cannot deploy without a KV namespace id.
+  session: false,
   integrations: [react(), markdoc(), keystaticDevOnly()],
-  adapter: cloudflare(),
+  adapter: cloudflare({ imageService: 'compile' }),
 });
