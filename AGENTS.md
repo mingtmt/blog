@@ -6,7 +6,23 @@ Personal blog: Astro + Keystatic (local storage mode), deployed to Cloudflare Wo
 
 - Build: `npm run build`
 - Type check: `npx astro check`
-- Deploy: `npm run deploy`
+- Manual deploy: `npm run deploy` (normally not needed, see below)
+
+## Workflow
+
+- Talk to the user in Vietnamese. Write code, comments, commits, branch names, and all repo documents (README, `docs/`, this file) in English.
+- Build each new feature or fix on its own branch from an up-to-date `main`; never commit feature work directly to `main` (a push to `main` deploys to production).
+- Branch names: `<type>/<short-kebab-description>`, e.g. `feat/post-list`, `fix/rss-dates`, `docs/readme-deploy`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <imperative summary>`, e.g. `feat(posts): add post list page`. Summary in lowercase, no trailing period, at most 72 characters.
+- Types for both branches and commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
+- Merge into `main` through a pull request, only after the user approves.
+
+## Deployment
+
+- Cloudflare Workers Builds is connected to `github.com/mingtmt/blog`: every push to `main` builds (`npm run build`) and deploys (`npx wrangler deploy`).
+- Live URL: https://blog.btminh-dev.workers.dev (no custom domain yet).
+- The Worker name in the Cloudflare dashboard must match `name` in `wrangler.jsonc` (`blog`).
+- `site` in `astro.config.mjs` must match the live URL; update it when a custom domain is added.
 
 ## Notes
 
