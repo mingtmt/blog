@@ -27,6 +27,7 @@ function keystaticDevOnly() {
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://blog.btminh-dev.workers.dev',
   integrations: [react(), markdoc(), keystaticDevOnly()],
   adapter: cloudflare(),
 });
