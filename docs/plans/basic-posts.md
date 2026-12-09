@@ -15,7 +15,7 @@ Check owners: `build` runs unit tests and `npx astro check`; `review` runs the b
   - Tests: sorting and tie-break, draft filtering in dev vs prod, date format, update line shown only when `updatedAt > publishedAt`.
   - Done when: tests pass, and AC-2, AC-4, AC-5 and AC-6 hold.
 
-- [ ] **3. Layout, styling, meta and 404**
+- [x] **3. Layout, styling, meta and 404**
   - Files: `src/site.ts` (blog name), `src/layouts/BaseLayout.astro` (`lang="vi"`, title pattern, meta description, header, footer), `src/styles/global.css` (variables, prose, code block overflow), `src/pages/404.astro`; switch `index.astro` and `[slug].astro` to the layout.
   - Done when: AC-7, AC-8 and AC-10 hold, and AC-9 (`astro check` and build) passes on the whole feature.
 

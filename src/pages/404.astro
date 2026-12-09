@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Không tìm thấy trang"
+  description="Trang bạn đang tìm kiếm không tồn tại."
+>
+  <section class="not-found">
+    <h1>Không tìm thấy trang</h1>
+    <p>Đường dẫn bạn mở không tồn tại hoặc bài viết đã được gỡ bỏ.</p>
+    <p><a href="/">Quay lại trang chủ</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found h1 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    font-size: 1.75rem;
+    line-height: 1.25;
+  }
+
+  .not-found p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--color-muted);
+  }
+</style>

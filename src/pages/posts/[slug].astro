@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   filterVisiblePosts,
   formatPostDate,
@@ -25,35 +26,61 @@ const updatedAt = shouldShowUpdatedAt(
   : undefined;
 ---
 
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{post.data.title}</title>
-  </head>
-  <body>
-    <main>
-      <header>
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="post">
+    <header class="post-header">
+      <div class="post-title-row">
         <h1>{post.data.title}</h1>
-        {post.data.draft && <span>Bản nháp</span>}
-        <p>
-          <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
-            {formatPostDate(post.data.publishedAt)}
-          </time>
-          {
-            updatedAt && (
-              <>
-                {' · '}
-                Cập nhật{' '}
-                <time datetime={updatedAt.toISOString().slice(0, 10)}>
-                  {formatPostDate(updatedAt)}
-                </time>
-              </>
-            )
-          }
-        </p>
-      </header>
+        {post.data.draft && <span class="draft-badge">Bản nháp</span>}
+      </div>
+      <p class="post-meta">
+        <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
+          {formatPostDate(post.data.publishedAt)}
+        </time>
+        {
+          updatedAt && (
+            <>
+              {' · '}
+              Cập nhật{' '}
+              <time datetime={updatedAt.toISOString().slice(0, 10)}>
+                {formatPostDate(updatedAt)}
+              </time>
+            </>
+          )
+        }
+      </p>
+    </header>
+    <div class="prose">
       <Content />
-    </main>
-  </body>
-</html>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .post-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .post-header h1 {
+    margin: 0;
+    font-size: 1.875rem;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .post-meta {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+</style>
