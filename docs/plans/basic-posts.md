@@ -6,7 +6,7 @@ Check owners: `build` runs unit tests and `npx astro check`; `review` runs the b
 
 ## Steps
 
-- [ ] **1. Keystatic ↔ Astro content pipeline** (riskiest part, built first)
+- [x] **1. Keystatic ↔ Astro content pipeline** (riskiest part, built first)
   - Files: `keystatic.config.ts` (collection `posts`), `src/content.config.ts` (Astro collection, Markdoc loader), `src/content/posts/xin-chao.mdoc` (sample post), `src/pages/posts/[slug].astro` (bare page: title and rendered content).
   - Done when: a post created in `/keystatic` lands as a `.mdoc` file with all fields (AC-1), `/posts/xin-chao` renders headings, lists, links and code (AC-3, content part), and `npx astro check` passes.
 

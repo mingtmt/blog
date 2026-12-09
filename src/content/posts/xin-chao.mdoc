@@ -1,0 +1,24 @@
+---
+title: Xin chào
+publishedAt: 2026-12-09
+description: Bài viết đầu tiên trên blog mingtmt, ghi lại những gì mình học và làm mỗi ngày.
+draft: false
+---
+
+Chào mừng bạn đến với blog **mingtmt**. Đây là bài viết đầu tiên để kiểm tra luồng soạn thảo và xuất bản tĩnh.
+
+## Trong blog này có gì?
+
+Mình sẽ viết về phát triển web, công cụ lập trình và các ghi chú kỹ thuật ngắn gọn:
+
+- Xây dựng trang web tĩnh với [Astro](https://astro.build) và Markdoc.
+- Quản lý nội dung cục bộ bằng [Keystatic](https://keystatic.com).
+- Triển khai nhanh gọn lên Cloudflare Workers.
+
+## Một đoạn mã minh họa
+
+```ts
+export function formatGreeting(name: string, siteUrl = 'https://blog.btminh-dev.workers.dev'): string {
+  return `Xin chào ${name}, chào mừng đến với ${siteUrl}!`;
+}
+```
