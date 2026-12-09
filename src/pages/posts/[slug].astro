@@ -1,8 +1,14 @@
 ---
 import { getCollection, render } from 'astro:content';
+import {
+  filterVisiblePosts,
+  formatPostDate,
+  shouldShowUpdatedAt,
+} from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
+  const allPosts = await getCollection('posts');
+  const posts = filterVisiblePosts(allPosts, import.meta.env.DEV);
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -11,17 +17,43 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const updatedAt = shouldShowUpdatedAt(
+  post.data.publishedAt,
+  post.data.updatedAt,
+)
+  ? post.data.updatedAt
+  : undefined;
 ---
 
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
     <title>{post.data.title}</title>
   </head>
   <body>
-    <article>
-      <h1>{post.data.title}</h1>
+    <main>
+      <header>
+        <h1>{post.data.title}</h1>
+        {post.data.draft && <span>Bản nháp</span>}
+        <p>
+          <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
+            {formatPostDate(post.data.publishedAt)}
+          </time>
+          {
+            updatedAt && (
+              <>
+                {' · '}
+                Cập nhật{' '}
+                <time datetime={updatedAt.toISOString().slice(0, 10)}>
+                  {formatPostDate(updatedAt)}
+                </time>
+              </>
+            )
+          }
+        </p>
+      </header>
       <Content />
-    </article>
+    </main>
   </body>
 </html>

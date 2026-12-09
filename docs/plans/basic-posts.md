@@ -10,7 +10,7 @@ Check owners: `build` runs unit tests and `npx astro check`; `review` runs the b
   - Files: `keystatic.config.ts` (collection `posts`), `src/content.config.ts` (Astro collection, Markdoc loader), `src/content/posts/xin-chao.mdoc` (sample post), `src/pages/posts/[slug].astro` (bare page: title and rendered content).
   - Done when: a post created in `/keystatic` lands as a `.mdoc` file with all fields (AC-1), `/posts/xin-chao` renders headings, lists, links and code (AC-3, content part), and `npx astro check` passes.
 
-- [ ] **2. Post logic, home list, drafts and dates**
+- [x] **2. Post logic, home list, drafts and dates**
   - Files: `src/lib/posts.ts` (pure functions: draft filter by mode, sort newest first with title tie-break, Vietnamese date format, "show update line" rule), `src/lib/posts.test.ts`, `package.json` (`test` script: `node --test`, no new dependency), `src/pages/index.astro` (list and empty state), `src/pages/posts/[slug].astro` (dates, update line, "Bản nháp" label, drafts skipped in `getStaticPaths` on build).
   - Tests: sorting and tie-break, draft filtering in dev vs prod, date format, update line shown only when `updatedAt > publishedAt`.
   - Done when: tests pass, and AC-2, AC-4, AC-5 and AC-6 hold.

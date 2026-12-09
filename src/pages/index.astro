@@ -1,16 +1,39 @@
 ---
+import { getCollection } from 'astro:content';
+import { filterVisiblePosts, formatPostDate, sortPosts } from '../lib/posts';
+
+const allPosts = await getCollection('posts');
+const posts = sortPosts(filterVisiblePosts(allPosts, import.meta.env.DEV));
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>mingtmt</title>
+  </head>
+  <body>
+    <main>
+      {
+        posts.length === 0 ? (
+          <p>Chưa có bài viết nào.</p>
+        ) : (
+          <ul>
+            {posts.map((post) => (
+              <li>
+                <a href={`/posts/${post.id}`}>{post.data.title}</a>
+                {post.data.draft && <span> Bản nháp</span>}
+                <div>
+                  <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
+                    {formatPostDate(post.data.publishedAt)}
+                  </time>
+                </div>
+                <p>{post.data.description}</p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </main>
+  </body>
 </html>
