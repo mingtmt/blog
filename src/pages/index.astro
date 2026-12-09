@@ -1,16 +1,83 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { filterVisiblePosts, formatPostDate, sortPosts } from '../lib/posts';
+
+const allPosts = await getCollection('posts');
+const posts = sortPosts(filterVisiblePosts(allPosts, import.meta.env.DEV));
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  {
+    posts.length === 0 ? (
+      <p class="empty-state">Chưa có bài viết nào.</p>
+    ) : (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li class="post-item">
+            <h2 class="post-title">
+              <a href={`/posts/${post.id}`}>{post.data.title}</a>
+              {post.data.draft && <span class="draft-badge">Bản nháp</span>}
+            </h2>
+            <p class="post-meta">
+              <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
+                {formatPostDate(post.data.publishedAt)}
+              </time>
+            </p>
+            <p class="post-description">{post.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .empty-state {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .post-item + .post-item {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .post-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.25rem;
+    line-height: 1.35;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .post-title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .post-title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .post-meta {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .post-description {
+    margin: 0;
+    color: var(--color-text);
+  }
+</style>
