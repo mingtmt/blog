@@ -25,6 +25,34 @@ function keystaticDevOnly() {
   };
 }
 
+/**
+ * Keystatic's local storage mode requires Node.js filesystem access and cannot
+ * run inside Cloudflare's `workerd` dev runner. Because this site is fully
+ * static in production, skip the Cloudflare adapter during `astro dev`.
+ * @param {Parameters<typeof cloudflare>[0]} options
+ * @returns {import('astro').AstroIntegration}
+ */
+function cloudflareNonDev(options) {
+  const integration = cloudflare(options);
+  let isDev = false;
+  /** @type {Record<string, (...args: any[]) => any>} */
+  const hooks = {};
+  for (const [hookName, hookFn] of Object.entries(integration.hooks)) {
+    if (typeof hookFn !== 'function') continue;
+    hooks[hookName] = (arg) => {
+      if (hookName === 'astro:config:setup') {
+        isDev = arg.command === 'dev';
+      }
+      if (isDev) return;
+      return /** @type {(arg: any) => any} */ (hookFn)(arg);
+    };
+  }
+  return {
+    name: integration.name,
+    hooks,
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://blog.btminh-dev.workers.dev',
@@ -33,5 +61,5 @@ export default defineConfig({
   // Worker Previews cannot deploy without a KV namespace id.
   session: false,
   integrations: [react(), markdoc(), keystaticDevOnly()],
-  adapter: cloudflare({ imageService: 'compile' }),
+  adapter: cloudflareNonDev({ imageService: 'compile' }),
 });
