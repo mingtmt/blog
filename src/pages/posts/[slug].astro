@@ -76,10 +76,10 @@ const tomatoLabel = blockInfo
     <article class="post-article">
       <header class="post-header">
         <div class="post-title-row">
-          <h1>{post.data.title}</h1>
+          <h1 class="wrap-text">{post.data.title}</h1>
           {post.data.draft && <span class="draft-badge">Bản nháp</span>}
         </div>
-        <p class="post-description">{post.data.description}</p>
+        <p class="post-description wrap-text">{post.data.description}</p>
         <p class="post-meta">
           <span>{SITE.author}</span>
           {' · '}
@@ -108,7 +108,7 @@ const tomatoLabel = blockInfo
         previousPost && (
           <nav class="post-prev" aria-label="Bài liền trước">
             <p class="post-prev-label">Bài trước</p>
-            <a class="post-prev-link" href={`/posts/${previousPost.id}`}>
+            <a class="post-prev-link wrap-text" href={`/posts/${previousPost.id}`}>
               {previousPost.data.title}
             </a>
           </nav>
@@ -168,10 +168,9 @@ const tomatoLabel = blockInfo
   .post-header h1 {
     margin: 0;
     font-size: 3rem;
-    line-height: 1.12;
+    line-height: 1.2;
     font-weight: 700;
     text-wrap: balance;
-    overflow-wrap: break-word;
   }
 
   .post-description {

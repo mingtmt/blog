@@ -79,6 +79,11 @@ a:hover {
   color: var(--color-accent-hover);
 }
 
+.wrap-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .draft-badge {
   display: inline-block;
   font-size: 0.75rem;

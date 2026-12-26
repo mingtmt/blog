@@ -54,27 +54,29 @@ const flatTomatoPaths =
         newestPost && (
           <article class="newest-card">
             <p class="newest-meta">
-              <span>Mới nhất,</span>{' '}
-              <time datetime={newestPost.data.publishedAt.toISOString().slice(0, 10)}>
-                {formatPostDate(newestPost.data.publishedAt)}
-              </time>
+              <span>
+                Mới nhất,{' '}
+                <time datetime={newestPost.data.publishedAt.toISOString().slice(0, 10)}>
+                  {formatPostDate(newestPost.data.publishedAt)}
+                </time>
+              </span>
               {newestBlock && newestBlock.tomatoNumber >= 2 && (
                 <span class="block-tag">
-                  {' · '}Quả {newestBlock.tomatoNumber}, khối {newestBlock.blockNumber}/
+                  Quả {newestBlock.tomatoNumber}, khối {newestBlock.blockNumber}/
                   {BLOCKS_PER_TOMATO}
                 </span>
               )}
               {newestBlock && newestBlock.tomatoNumber === 1 && (
                 <span class="block-tag">
-                  {' · '}Khối {newestBlock.blockNumber}/{BLOCKS_PER_TOMATO}
+                  Khối {newestBlock.blockNumber}/{BLOCKS_PER_TOMATO}
                 </span>
               )}
               {newestPost.data.draft && <span class="draft-badge">Bản nháp</span>}
             </p>
-            <a class="newest-link" href={`/posts/${newestPost.id}`}>
+            <a class="newest-link wrap-text" href={`/posts/${newestPost.id}`}>
               {newestPost.data.title}
             </a>
-            <p class="newest-desc">{newestPost.data.description}</p>
+            <p class="newest-desc wrap-text">{newestPost.data.description}</p>
           </article>
         )
       }
@@ -95,10 +97,7 @@ const flatTomatoPaths =
 
       {
         progress.completedTomatoes > 0 && (
-          <div
-            class="completed-shelf"
-            aria-label={`Đã chín trọn ${progress.completedTomatoes} quả cà chua`}
-          >
+          <div class="completed-shelf">
             <svg aria-hidden="true" class="svg-defs" width="0" height="0">
               <symbol id="ripe-tomato" viewBox="0 0 16 15" shape-rendering="crispEdges">
                 <Fragment set:html={flatTomatoPaths} />
@@ -143,12 +142,12 @@ const flatTomatoPaths =
                 </svg>
                 <div class="older-body">
                   <div class="older-title-row">
-                    <a class="older-link" href={`/posts/${post.id}`}>
+                    <a class="older-link wrap-text" href={`/posts/${post.id}`}>
                       {post.data.title}
                     </a>
                     {post.data.draft && <span class="draft-badge">Bản nháp</span>}
                   </div>
-                  <p class="older-desc">{post.data.description}</p>
+                  <p class="older-desc wrap-text">{post.data.description}</p>
                   <p class="older-meta">
                     <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
                       {formatPostDate(post.data.publishedAt)}
@@ -197,7 +196,7 @@ const flatTomatoPaths =
   .hero-title {
     margin: 0 0 14px;
     font-size: 3.625rem;
-    line-height: 1.08;
+    line-height: 1.2;
     font-weight: 700;
     text-wrap: balance;
   }
@@ -234,7 +233,7 @@ const flatTomatoPaths =
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 6px;
+    gap: 4px 14px;
   }
 
   .block-tag {
@@ -249,7 +248,6 @@ const flatTomatoPaths =
     font-size: 1.625rem;
     line-height: 1.25;
     font-weight: 600;
-    overflow-wrap: break-word;
   }
 
   .newest-link:hover {
@@ -362,7 +360,6 @@ const flatTomatoPaths =
     font-size: 1.5625rem;
     line-height: 1.3;
     font-weight: 600;
-    overflow-wrap: break-word;
   }
 
   .older-link:hover {
