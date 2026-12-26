@@ -22,7 +22,7 @@ Check owners: `build` runs `npm test` and `npx astro check`; `review` runs `npm 
   - Files: `src/pages/index.astro`.
   - Done when: the page is right with 0, 1, 5 and 155 posts (AC-3, AC-4). Temporary posts are deleted before the commit.
 
-- [ ] **4. Post page and code blocks**
+- [x] **4. Post page and code blocks**
   - Files: `src/pages/posts/[slug].astro`, new `markdoc.config.mjs` (Shiki extension that ships with `@astrojs/markdoc`, colors from CSS variables), `src/styles/global.css`.
   - Done when: AC-5, AC-6 and AC-11 hold.
 

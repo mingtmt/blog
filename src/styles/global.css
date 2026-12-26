@@ -19,6 +19,20 @@
   --color-pre-bg: #2A0F0C;
   --color-pre-text: #F4F1EA;
 
+  --astro-code-foreground: #F4F1EA;
+  --astro-code-background: #2A0F0C;
+  --astro-code-color-text: #F4F1EA;
+  --astro-code-color-background: #2A0F0C;
+  --astro-code-token-constant: #FF9A80;
+  --astro-code-token-string: #FF9A80;
+  --astro-code-token-string-expression: #FF9A80;
+  --astro-code-token-comment: #B5ACA2;
+  --astro-code-token-keyword: #A9CF8E;
+  --astro-code-token-parameter: #F6D8CF;
+  --astro-code-token-function: #FFD28A;
+  --astro-code-token-punctuation: #D9CCC4;
+  --astro-code-token-link: #FFB199;
+
   --font-sans: var(--font-ibm-plex-sans), system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
