@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
@@ -60,6 +60,24 @@ export default defineConfig({
   // This keeps the adapter from adding SESSION (KV) and IMAGES bindings, which
   // Worker Previews cannot deploy without a KV namespace id.
   session: false,
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: 'IBM Plex Sans',
+      cssVariable: '--font-ibm-plex-sans',
+      weights: [400, 500, 600, 700],
+      styles: ['normal'],
+      subsets: ['latin', 'vietnamese'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'IBM Plex Mono',
+      cssVariable: '--font-ibm-plex-mono',
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin', 'vietnamese'],
+    },
+  ],
   integrations: [react(), markdoc(), keystaticDevOnly()],
   adapter: cloudflareNonDev({ imageService: 'compile' }),
 });

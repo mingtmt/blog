@@ -1,20 +1,35 @@
 :root {
   --color-bg: #ffffff;
-  --color-surface: #f6f7f9;
-  --color-text: #18181b;
-  --color-muted: #52525b;
-  --color-border: #e4e4e7;
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #1e40af;
+  --color-surface: #fff8f5;
+  --color-text: #2A0F0C;
+  --color-body-muted: #46322E;
+  --color-hero-muted: #5C2A22;
+  --color-muted: #6B5450;
+  --color-border: #EEDDD8;
+  --color-accent: #B3221A;
+  --color-accent-hover: #2A0F0C;
+  --color-extrude: #D43423;
+  --color-hero-from: #FFE6DB;
+  --color-hero-to: #F8B8A2;
+  --color-footer-bg: #2A0F0C;
+  --color-footer-text: #F6D8CF;
   --color-badge-bg: #fef3c7;
   --color-badge-text: #92400e;
-  --color-code-bg: #f4f4f5;
+  --color-code-bg: #FDECE6;
+  --color-pre-bg: #2A0F0C;
+  --color-pre-text: #F4F1EA;
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-ibm-plex-sans), system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --content-width: 42rem;
-  --space-page: 1.25rem;
+  --site-width: 1160px;
+  --space-page: 24px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --space-page: 20px;
+  }
 }
 
 *,
@@ -37,11 +52,13 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background-color: var(--color-bg);
+  color: var(--color-text);
 }
 
 a {
   color: var(--color-accent);
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.18em;
 }
 
 a:hover {
@@ -63,6 +80,8 @@ a:hover {
 .prose {
   min-width: 0;
   overflow-wrap: break-word;
+  font-size: 1.125rem;
+  line-height: 1.75;
 }
 
 .prose > :first-child,
@@ -74,33 +93,33 @@ a:hover {
 .prose h3,
 .prose h4 {
   line-height: 1.3;
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
-  font-weight: 650;
+  margin-top: 2.75rem;
+  margin-bottom: 0.875rem;
+  font-weight: 600;
 }
 
 .prose h2 {
-  font-size: 1.375rem;
+  font-size: 1.625rem;
 }
 
 .prose h3 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
 }
 
 .prose p {
   margin-top: 0;
-  margin-bottom: 1.125rem;
+  margin-bottom: 1.75rem;
 }
 
 .prose ul,
 .prose ol {
   margin-top: 0;
-  margin-bottom: 1.125rem;
+  margin-bottom: 1.75rem;
   padding-left: 1.5rem;
 }
 
 .prose li + li {
-  margin-top: 0.35rem;
+  margin-top: 0.45rem;
 }
 
 .prose a {
@@ -108,7 +127,7 @@ a:hover {
 }
 
 .prose blockquote {
-  margin: 1.25rem 0;
+  margin: 1.75rem 0;
   padding-left: 1rem;
   border-left: 3px solid var(--color-border);
   color: var(--color-muted);
@@ -122,29 +141,36 @@ a:hover {
 
 .prose code {
   font-family: var(--font-mono);
-  font-size: 0.875em;
+  font-size: 0.9em;
   background-color: var(--color-code-bg);
-  padding: 0.15rem 0.35rem;
-  border-radius: 0.25rem;
+  padding: 2px 6px;
 }
 
 .prose pre {
   font-family: var(--font-mono);
-  max-width: 100%;
+  max-width: calc(100% - 8px);
   overflow-x: auto;
-  margin: 1.25rem 0;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  background-color: var(--color-surface);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  margin: 0 8px 2.5rem 0;
+  padding: 22px 24px;
+  background-color: var(--color-pre-bg);
+  color: var(--color-pre-text);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  box-shadow:
+    1px -1px 0 var(--color-extrude),
+    2px -2px 0 var(--color-extrude),
+    3px -3px 0 var(--color-extrude),
+    4px -4px 0 var(--color-extrude),
+    5px -5px 0 var(--color-extrude),
+    6px -6px 0 var(--color-extrude),
+    7px -7px 0 var(--color-extrude),
+    14px 20px 34px rgba(100, 25, 15, 0.2);
   -webkit-overflow-scrolling: touch;
 }
 
 .prose pre code {
   background-color: transparent;
   padding: 0;
-  border-radius: 0;
   font-size: inherit;
   white-space: pre;
 }

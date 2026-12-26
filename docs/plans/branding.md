@@ -14,7 +14,7 @@ Check owners: `build` runs `npm test` and `npx astro check`; `review` runs `npm 
   - Tests first: AC-1 (154 cells, order lists each once) and AC-2 (0, 1, 154, 155 and 308 posts, drafts ignored).
   - Done when: tests pass and the rendered SVG matches the approved design side by side.
 
-- [ ] **2. Shared shell: names, fonts, colors, header, footer**
+- [x] **2. Shared shell: names, fonts, colors, header, footer**
   - Files: `src/site.ts`, `astro.config.mjs` (self-hosted IBM Plex through Astro's Fonts API), `src/styles/global.css`, `src/layouts/BaseLayout.astro`, `src/pages/404.astro`, `src/content/posts/xin-chao.mdoc`, new `src/components/Tomato.astro` and `src/components/Logo.astro`, `public/favicon.svg`, `public/favicon.ico`.
   - Done when: every page has the new shell, and AC-7 holds.
 

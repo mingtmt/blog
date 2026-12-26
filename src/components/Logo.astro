@@ -1,0 +1,57 @@
+---
+import { renderFlatTomatoPaths } from '../lib/tomato';
+import { SITE } from '../site';
+
+const tomatoPaths = renderFlatTomatoPaths();
+const wordmarkPath =
+  'M24 1h2v1h-2zM32 1h10v1h-10zM50 1h2v1h-2zM56 1h2v1h-2zM64 1h2v1h-2zM68 1h8v1h-8z' +
+  'M24 2h2v1h-2zM32 2h10v1h-10zM50 2h2v1h-2zM56 2h2v1h-2zM64 2h2v1h-2zM68 2h8v1h-8z' +
+  'M22 3h4v1h-4zM32 3h2v1h-2zM48 3h4v1h-4zM56 3h4v1h-4zM62 3h4v1h-4zM68 3h2v1h-2zM76 3h2v1h-2z' +
+  'M22 4h4v1h-4zM32 4h2v1h-2zM48 4h4v1h-4zM56 4h4v1h-4zM62 4h4v1h-4zM68 4h2v1h-2zM76 4h2v1h-2z' +
+  'M20 5h2v1h-2zM24 5h2v1h-2zM32 5h8v1h-8zM46 5h2v1h-2zM50 5h2v1h-2zM56 5h2v1h-2zM60 5h2v1h-2zM64 5h2v1h-2zM68 5h2v1h-2zM76 5h2v1h-2z' +
+  'M20 6h2v1h-2zM24 6h2v1h-2zM32 6h8v1h-8zM46 6h2v1h-2zM50 6h2v1h-2zM56 6h2v1h-2zM60 6h2v1h-2zM64 6h2v1h-2zM68 6h2v1h-2zM76 6h2v1h-2z' +
+  'M24 7h2v1h-2zM40 7h2v1h-2zM44 7h2v1h-2zM50 7h2v1h-2zM56 7h2v1h-2zM60 7h2v1h-2zM64 7h2v1h-2zM68 7h8v1h-8z' +
+  'M24 8h2v1h-2zM40 8h2v1h-2zM44 8h2v1h-2zM50 8h2v1h-2zM56 8h2v1h-2zM60 8h2v1h-2zM64 8h2v1h-2zM68 8h8v1h-8z' +
+  'M24 9h2v1h-2zM40 9h2v1h-2zM44 9h10v1h-10zM56 9h2v1h-2zM64 9h2v1h-2zM68 9h2v1h-2zM76 9h2v1h-2z' +
+  'M24 10h2v1h-2zM40 10h2v1h-2zM44 10h10v1h-10zM56 10h2v1h-2zM64 10h2v1h-2zM68 10h2v1h-2zM76 10h2v1h-2z' +
+  'M24 11h2v1h-2zM32 11h2v1h-2zM40 11h2v1h-2zM50 11h2v1h-2zM56 11h2v1h-2zM64 11h2v1h-2zM68 11h2v1h-2zM76 11h2v1h-2z' +
+  'M24 12h2v1h-2zM32 12h2v1h-2zM40 12h2v1h-2zM50 12h2v1h-2zM56 12h2v1h-2zM64 12h2v1h-2zM68 12h2v1h-2zM76 12h2v1h-2z' +
+  'M20 13h10v1h-10zM34 13h6v1h-6zM50 13h2v1h-2zM56 13h2v1h-2zM64 13h2v1h-2zM68 13h8v1h-8z' +
+  'M20 14h10v1h-10zM34 14h6v1h-6zM50 14h2v1h-2zM56 14h2v1h-2zM64 14h2v1h-2zM68 14h8v1h-8z';
+---
+
+<a class="site-logo" href="/" aria-label={`${SITE.name} — Trang chủ`}>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 78 15"
+    width="234"
+    height="45"
+    class="logo-svg"
+    shape-rendering="crispEdges"
+  >
+    <Fragment set:html={tomatoPaths} />
+    <path fill="#2A0F0C" d={wordmarkPath} />
+  </svg>
+</a>
+
+<style>
+  .site-logo {
+    display: inline-block;
+    padding: 6px 0;
+    text-decoration: none;
+  }
+
+  .logo-svg {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    height: auto;
+    width: 234px;
+  }
+
+  @media (max-width: 640px) {
+    .logo-svg {
+      width: 156px;
+    }
+  }
+</style>
