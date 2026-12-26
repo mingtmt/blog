@@ -1,0 +1,46 @@
+---
+import {
+  renderFlatTomatoSvg,
+  renderVoxelTomatoSvg,
+} from '../lib/tomato';
+
+interface Props {
+  variant?: 'voxel' | 'flat';
+  mode?: 'progress' | 'single';
+  ripenedBlocks?: number;
+  highlightBlock?: number;
+  idPrefix?: string;
+  width?: number;
+  label?: string;
+  shadowOpacity?: number;
+  class?: string;
+}
+
+const {
+  variant = 'voxel',
+  mode = 'progress',
+  ripenedBlocks = 0,
+  highlightBlock,
+  idPrefix = 'tomato',
+  width,
+  label,
+  shadowOpacity,
+  class: className,
+} = Astro.props;
+
+const svg =
+  variant === 'flat'
+    ? renderFlatTomatoSvg({ size: width, label, className })
+    : renderVoxelTomatoSvg({
+        mode,
+        ripenedBlocks,
+        highlightBlock,
+        idPrefix,
+        width,
+        label,
+        shadowOpacity,
+        className,
+      });
+---
+
+<Fragment set:html={svg} />

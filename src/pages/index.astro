@@ -1,83 +1,460 @@
 ---
 import { getCollection } from 'astro:content';
+import Tomato from '../components/Tomato.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { BLOCKS_PER_TOMATO, assignPostBlocks } from '../lib/blocks';
 import { filterVisiblePosts, formatPostDate, sortPosts } from '../lib/posts';
+import { renderFlatTomatoPaths } from '../lib/tomato';
 
 const allPosts = await getCollection('posts');
-const posts = sortPosts(filterVisiblePosts(allPosts, import.meta.env.DEV));
+const { progress, byId } = assignPostBlocks(allPosts);
+const visiblePosts = sortPosts(filterVisiblePosts(allPosts, import.meta.env.DEV));
+
+const newestPost = visiblePosts[0];
+const newestBlock = newestPost ? byId.get(newestPost.id) : undefined;
+const olderPosts = visiblePosts.slice(1);
+
+const tomatoLabel =
+  progress.totalPublished === 0
+    ? 'Quả cà chua xanh, 0 trên 154 khối đã chín'
+    : progress.currentTomato >= 2
+      ? `Quả thứ ${progress.currentTomato}: ${progress.ripenedBlocks} trên ${BLOCKS_PER_TOMATO} khối đã chín`
+      : `${progress.ripenedBlocks} trên ${BLOCKS_PER_TOMATO} khối đã chín`;
+
+const completedIndices = Array.from(
+  { length: progress.completedTomatoes },
+  (_, i) => i,
+);
+const flatTomatoPaths =
+  progress.completedTomatoes > 0 ? renderFlatTomatoPaths() : '';
 ---
 
 <BaseLayout>
-  {
-    posts.length === 0 ? (
-      <p class="empty-state">Chưa có bài viết nào.</p>
-    ) : (
-      <ul class="post-list">
-        {posts.map((post) => (
-          <li class="post-item">
-            <h2 class="post-title">
-              <a href={`/posts/${post.id}`}>{post.data.title}</a>
-              {post.data.draft && <span class="draft-badge">Bản nháp</span>}
-            </h2>
-            <p class="post-meta">
-              <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
-                {formatPostDate(post.data.publishedAt)}
-              </time>
+  <section slot="hero" class="hero">
+    <div class="hero-copy">
+      <h1 class="hero-title">Ghi lại những gì mình học mỗi ngày</h1>
+      {
+        progress.totalPublished === 0 ? (
+          <p class="hero-progress">Chưa có bài viết nào.</p>
+        ) : progress.currentTomato >= 2 ? (
+          <p class="hero-progress">
+            Mỗi bài viết xong, một khối trên quả cà chua chín thêm. Quả thứ{' '}
+            {progress.currentTomato}: đã chín {progress.ripenedBlocks} trên{' '}
+            {BLOCKS_PER_TOMATO} khối.
+          </p>
+        ) : (
+          <p class="hero-progress">
+            Mỗi bài viết xong, một khối trên quả cà chua chín thêm. Đã chín{' '}
+            {progress.ripenedBlocks} trên {BLOCKS_PER_TOMATO} khối.
+          </p>
+        )
+      }
+
+      {
+        newestPost && (
+          <article class="newest-card">
+            <p class="newest-meta">
+              <span>
+                Mới nhất,{' '}
+                <time datetime={newestPost.data.publishedAt.toISOString().slice(0, 10)}>
+                  {formatPostDate(newestPost.data.publishedAt)}
+                </time>
+              </span>
+              {newestBlock && newestBlock.tomatoNumber >= 2 && (
+                <span class="block-tag">
+                  Quả {newestBlock.tomatoNumber}, khối {newestBlock.blockNumber}/
+                  {BLOCKS_PER_TOMATO}
+                </span>
+              )}
+              {newestBlock && newestBlock.tomatoNumber === 1 && (
+                <span class="block-tag">
+                  Khối {newestBlock.blockNumber}/{BLOCKS_PER_TOMATO}
+                </span>
+              )}
+              {newestPost.data.draft && <span class="draft-badge">Bản nháp</span>}
             </p>
-            <p class="post-description">{post.data.description}</p>
-          </li>
-        ))}
-      </ul>
+            <a class="newest-link wrap-text" href={`/posts/${newestPost.id}`}>
+              {newestPost.data.title}
+            </a>
+            <p class="newest-desc wrap-text">{newestPost.data.description}</p>
+          </article>
+        )
+      }
+    </div>
+
+    <div class="hero-visual">
+      <Tomato
+        variant="voxel"
+        mode="progress"
+        ripenedBlocks={progress.ripenedBlocks}
+        highlightBlock={progress.ripenedBlocks > 0 ? progress.ripenedBlocks : undefined}
+        idPrefix="home-tomato"
+        width={520}
+        shadowOpacity={0.42}
+        label={tomatoLabel}
+        class="hero-tomato"
+      />
+
+      {
+        progress.completedTomatoes > 0 && (
+          <div class="completed-shelf">
+            <svg aria-hidden="true" class="svg-defs" width="0" height="0">
+              <symbol id="ripe-tomato" viewBox="0 0 16 15" shape-rendering="crispEdges">
+                <Fragment set:html={flatTomatoPaths} />
+              </symbol>
+            </svg>
+            <div class="completed-icons" aria-hidden="true">
+              {completedIndices.map(() => (
+                <svg class="completed-tomato" width="28" height="26" viewBox="0 0 16 15">
+                  <use href="#ripe-tomato" />
+                </svg>
+              ))}
+            </div>
+            <span class="completed-label">
+              Đã chín trọn {progress.completedTomatoes} quả
+            </span>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    olderPosts.length > 0 && (
+      <section class="older-section">
+        <svg aria-hidden="true" class="svg-defs" width="0" height="0">
+          <symbol id="post-cube" viewBox="-0.45 0 1.5 1.5">
+            <path fill="#F58468" d="M0 0H1L.6 .4H-.4z" />
+            <path fill="#8F1712" d="M1 0V1L.6 1.4V.4z" />
+            <path fill="#D43423" d="M-.4 .4H.6V1.4H-.4z" />
+          </symbol>
+        </svg>
+
+        <h2 class="older-heading">Các bài trước</h2>
+
+        <ul class="older-list">
+          {olderPosts.map((post) => {
+            const block = byId.get(post.id);
+            return (
+              <li class="older-item">
+                <svg aria-hidden="true" class="post-cube" width="38" height="38">
+                  <use href="#post-cube" />
+                </svg>
+                <div class="older-body">
+                  <div class="older-title-row">
+                    <a class="older-link wrap-text" href={`/posts/${post.id}`}>
+                      {post.data.title}
+                    </a>
+                    {post.data.draft && <span class="draft-badge">Bản nháp</span>}
+                  </div>
+                  <p class="older-desc wrap-text">{post.data.description}</p>
+                  <p class="older-meta">
+                    <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
+                      {formatPostDate(post.data.publishedAt)}
+                    </time>
+                    {block && (
+                      <span class="older-block">
+                        {block.tomatoNumber >= 2
+                          ? `Quả ${block.tomatoNumber} · ${block.blockNumber}/${BLOCKS_PER_TOMATO}`
+                          : `${block.blockNumber}/${BLOCKS_PER_TOMATO}`}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     )
   }
 </BaseLayout>
 
 <style>
-  .empty-state {
-    margin: 0;
-    color: var(--color-muted);
+  .svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
   }
 
-  .post-list {
+  .hero {
+    max-width: var(--site-width);
+    margin-inline: auto;
+    padding: 20px var(--space-page) 76px;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    gap: 32px 64px;
+  }
+
+  .hero-copy {
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+
+  .hero-title {
+    margin: 0 0 14px;
+    font-size: 3.625rem;
+    line-height: 1.2;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  .hero-progress {
+    margin: 0 0 44px;
+    max-width: 460px;
+    font-size: 1.25rem;
+    line-height: 1.55;
+    color: var(--color-hero-muted);
+  }
+
+  .newest-card {
+    max-width: min(520px, calc(100% - 8px));
+    margin-right: 8px;
+    background: var(--color-bg);
+    padding: 26px 30px;
+    box-shadow:
+      1px -1px 0 var(--color-extrude),
+      2px -2px 0 var(--color-extrude),
+      3px -3px 0 var(--color-extrude),
+      4px -4px 0 var(--color-extrude),
+      5px -5px 0 var(--color-extrude),
+      6px -6px 0 var(--color-extrude),
+      7px -7px 0 var(--color-extrude),
+      8px -8px 0 var(--color-extrude),
+      14px 20px 34px rgba(100, 25, 15, 0.28);
+  }
+
+  .newest-meta {
+    margin: 0 0 8px;
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
+
+  .block-tag {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .newest-link {
+    display: block;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 1.625rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+
+  .newest-link:hover {
+    color: var(--color-accent);
+  }
+
+  .newest-desc {
+    margin: 10px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-body-muted);
+  }
+
+  .hero-visual {
+    flex: 1 1 380px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-visual :global(.hero-tomato) {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .completed-shelf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+  }
+
+  .completed-icons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .completed-tomato {
+    display: block;
+    flex: none;
+  }
+
+  .completed-label {
+    font-size: 0.9375rem;
+    color: var(--color-hero-muted);
+  }
+
+  .older-section {
+    max-width: var(--site-width);
+    margin-inline: auto;
+    padding: 64px var(--space-page) 88px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 64px;
+  }
+
+  .older-heading {
+    flex: 0 0 240px;
+    margin: 0;
+    padding-top: 26px;
+    font-size: 1.875rem;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  .older-list {
+    flex: 1 1 480px;
+    min-width: 0;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .post-item + .post-item {
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--color-border);
+  .older-item {
+    display: flex;
+    gap: 26px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--color-border);
   }
 
-  .post-title {
-    margin: 0 0 0.35rem;
-    font-size: 1.25rem;
-    line-height: 1.35;
+  .post-cube {
+    display: block;
+    flex: none;
+    width: 38px;
+    height: 38px;
+  }
+
+  .older-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .older-title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
   }
 
-  .post-title a {
+  .older-link {
     color: var(--color-text);
     text-decoration: none;
+    font-size: 1.5625rem;
+    line-height: 1.3;
+    font-weight: 600;
   }
 
-  .post-title a:hover {
+  .older-link:hover {
     color: var(--color-accent);
-    text-decoration: underline;
   }
 
-  .post-meta {
-    margin: 0 0 0.5rem;
-    font-size: 0.875rem;
+  .older-desc {
+    margin: 8px 0 10px;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-body-muted);
+  }
+
+  .older-meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    font-size: 0.9375rem;
     color: var(--color-muted);
   }
 
-  .post-description {
-    margin: 0;
-    color: var(--color-text);
+  .older-block {
+    font-family: var(--font-mono);
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding: 4px var(--space-page) 44px;
+      gap: 20px;
+    }
+
+    .hero-copy {
+      flex-basis: 300px;
+    }
+
+    .hero-title {
+      font-size: 2.125rem;
+    }
+
+    .hero-progress {
+      margin-bottom: 32px;
+      font-size: 1.0625rem;
+    }
+
+    .newest-card {
+      padding: 20px 22px;
+    }
+
+    .newest-link {
+      font-size: 1.3125rem;
+    }
+
+    .newest-desc {
+      font-size: 1rem;
+    }
+
+    .hero-visual {
+      flex-basis: 240px;
+    }
+
+    .hero-visual :global(.hero-tomato) {
+      width: 270px;
+    }
+
+    .older-section {
+      padding: 36px var(--space-page) 48px;
+    }
+
+    .older-heading {
+      flex: 0 0 100%;
+      padding-top: 0;
+      font-size: 1.5rem;
+    }
+
+    .older-list {
+      flex-basis: 300px;
+    }
+
+    .older-item {
+      gap: 16px;
+      padding: 22px 0;
+    }
+
+    .post-cube {
+      width: 28px;
+      height: 28px;
+    }
+
+    .older-link {
+      font-size: 1.25rem;
+    }
+
+    .older-desc {
+      font-size: 1rem;
+    }
   }
 </style>
