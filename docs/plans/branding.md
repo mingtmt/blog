@@ -6,7 +6,7 @@ Check owners: `build` runs `npm test` and `npx astro check`; `review` runs `npm 
 
 ## Steps
 
-- [ ] **0. Baseline**
+- [x] **0. Baseline**
   - `npm ci`, then tests, type check and build on the untouched code, to have a point of comparison.
 
 - [ ] **1. Tomato graphics and block logic** (riskiest part, built first)

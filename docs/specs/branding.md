@@ -108,3 +108,12 @@ Blocks ripen from the bottom up in a fixed, slightly uneven order (`x,y` from th
 - **AC-10**: Pages load no client script and make no request to another host. Check: network panel on the built site.
 - **AC-11**: A draft appears in dev without a block number, and the production build has no trace of it. Check: dev server and build output.
 - **AC-12**: `npm test`, `npx astro check` and `npm run build` pass. Check: command output.
+
+## Environment
+
+Preflight on 2026-12-26 (Windows, Node 26.15.0):
+
+- Dependencies installed with `npm ci`. Baseline on the untouched code: `npm test` 7 of 7, `npx astro check` 0 errors, `npm run build` 3 pages.
+- Available: `playwright-cli`, the Shiki extension of `@astrojs/markdoc`, Astro's Fonts API, network access to the font provider. No database or Docker is needed.
+- No dev server was running before the run.
+- Font download during the Cloudflare build: unknown until the first deploy of this branch.
