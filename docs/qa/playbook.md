@@ -20,6 +20,25 @@ Harness notes for reviewing this blog. No keys or real data.
 - `playwright-cli open --headed --persistent <url>` from the temp run folder, `resize 375 700`, `eval "() => ..."`, `close`.
 - Mobile check: `document.documentElement.scrollWidth` equals `clientWidth`; each `pre` has `overflow-x: auto`.
 
+## Scripted checks
+
+- `playwright-cli run-code --filename=<script>.js` (an `async page => {...}` function) covers many pages and widths in one run.
+- Wait for preview after starting it: `curl --retry 15 --retry-delay 1 --retry-connrefused http://localhost:4321/`.
+- Headed full-page screenshots can be cropped by the scrollbar width; judge overflow with `scrollWidth` vs `clientWidth`, not the image.
+- Full-page screenshots can time out against the dev server; read the DOM there instead.
+- Fonts really used (Vietnamese fallback check): CDP `CSS.getPlatformFontsForNode`; `isCustomFont` must be true.
+- Contrast: walk text nodes, take computed `color` and the nearest ancestor background (both stops for a gradient).
+
+## Temporary posts
+
+- Name them `src/content/posts/tmp-*.mdoc` and delete exactly those. A small generator script covers 153/154 posts plus `xin-chao` (154/155 published) and a draft.
+- Include a title that is one long unbroken word (newest card, older list, post page, previous-post link), a long description and a long code line.
+- Stop preview before each rebuild.
+
+## Comparing with a design export
+
+- `.dc.html` files render without their `support.js`. `file:` is blocked, so serve the folder with a small Node static server on another port, with the script outside that folder.
+
 ## Empty state
 
 - Move `src/content/posts/*.mdoc` to a temp folder, `npm run build`, grep `Chưa có bài viết nào.` in `dist/client/index.html`, move files back.
