@@ -9,7 +9,7 @@ Check owners: `build` runs `npm test` and `npx astro check`; `review` runs `npm 
 - [x] **0. Baseline**
   - `npm ci`, then tests, type check and build on the untouched code, to have a point of comparison.
 
-- [ ] **1. Tomato graphics and block logic** (riskiest part, built first)
+- [x] **1. Tomato graphics and block logic** (riskiest part, built first)
   - Files: `src/lib/tomato.ts` (grid, ripening order, color ramps, voxel and flat SVG), `src/lib/blocks.ts` (post, block and tomato numbers), `src/lib/tomato.test.ts`, `src/lib/blocks.test.ts`.
   - Tests first: AC-1 (154 cells, order lists each once) and AC-2 (0, 1, 154, 155 and 308 posts, drafts ignored).
   - Done when: tests pass and the rendered SVG matches the approved design side by side.
