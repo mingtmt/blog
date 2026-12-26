@@ -18,7 +18,7 @@ Check owners: `build` runs `npm test` and `npx astro check`; `review` runs `npm 
   - Files: `src/site.ts`, `astro.config.mjs` (self-hosted IBM Plex through Astro's Fonts API), `src/styles/global.css`, `src/layouts/BaseLayout.astro`, `src/pages/404.astro`, `src/content/posts/xin-chao.mdoc`, new `src/components/Tomato.astro` and `src/components/Logo.astro`, `public/favicon.svg`, `public/favicon.ico`.
   - Done when: every page has the new shell, and AC-7 holds.
 
-- [ ] **3. Home page**
+- [x] **3. Home page**
   - Files: `src/pages/index.astro`.
   - Done when: the page is right with 0, 1, 5 and 155 posts (AC-3, AC-4). Temporary posts are deleted before the commit.
 
