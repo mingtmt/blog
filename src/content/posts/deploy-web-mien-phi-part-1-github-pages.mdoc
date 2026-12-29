@@ -1,0 +1,223 @@
+---
+title: Cách deploy một trang web hoàn toàn miễn phí - Part 1 (GitHub Pages)
+publishedAt: 2026-12-29
+description: Đưa một trang web từ máy của bạn lên GitHub Pages qua bốn bước, kèm ưu nhược điểm và cách tránh lỗi bấm vào link nào cũng 404.
+draft: false
+---
+
+Bạn làm xong một trang web, nhưng nó mới chỉ chạy trên máy của bạn. **Deploy** là bước đưa nó lên một máy chủ, để ai có link cũng mở được.
+
+Series này đi qua các cách deploy web mà không tốn đồng nào. Phần 1 là **GitHub Pages**, dịch vụ hosting miễn phí có sẵn trong GitHub. Mình sẽ làm một trang demo từ đầu và đưa nó lên địa chỉ `github.io`.
+
+## Chuẩn bị
+
+### Công nghệ mình dùng
+
+Trang demo là một blog viết bằng [Astro](https://astro.build), một framework chuyên tạo web tĩnh. Nếu chưa có project, bạn tạo một blog mẫu bằng lệnh:
+
+```bash
+npm create astro@latest my-blog -- --template blog
+```
+
+### Dùng công nghệ khác có được không?
+
+Được, miễn là project build ra **file tĩnh** (HTML, CSS, JavaScript). Bốn bước trong bài vẫn giữ nguyên, chỉ khác tên cấu hình và workflow:
+
+- **HTML, CSS, JavaScript thuần:** không cần build, đưa thẳng file lên.
+- **React, Vue, Svelte dùng Vite:** đặt `base` trong `vite.config.js`. Xem [hướng dẫn của Vite](https://vite.dev/guide/static-deploy).
+- **Next.js:** bật `output: 'export'` và đặt `basePath`. Xem [hướng dẫn của Next.js](https://nextjs.org/docs/app/guides/static-exports).
+- **Docusaurus, VitePress, Hugo:** hợp để làm trang tài liệu hoặc blog, và đều có hướng dẫn riêng cho GitHub Pages.
+
+GitHub Pages không chạy code phía server, nên WordPress, Laravel hay Express không dùng được theo cách này.
+
+### Những thứ cần có
+
+- Một tài khoản GitHub.
+- Code đã nằm trong một repo **public**. Gói Free chỉ dùng được GitHub Pages với repo public. Nếu chưa từng đưa code lên GitHub, bạn xem [hướng dẫn này](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
+- File lockfile (`package-lock.json`, `pnpm-lock.yaml`...) đã được commit. Bước 3 dựa vào file này để biết bạn dùng npm, pnpm hay yarn.
+
+## Bước 1: Khai báo địa chỉ
+
+GitHub Pages đặt web của bạn ở địa chỉ có dạng:
+
+```text
+https://<username>.github.io/<repo>/
+```
+
+Astro cần biết cả hai phần. Mở `astro.config.mjs` và thêm `site` với `base`:
+
+```js
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://<username>.github.io',
+  base: '/<repo>',
+});
+```
+
+`site` chỉ có tên miền, còn tên repo nằm ở `base` và bắt đầu bằng dấu `/`.
+
+Bạn không cần `base` trong hai trường hợp: repo tên đúng là `<username>.github.io`, hoặc bạn dùng tên miền riêng. Khi đó web nằm ngay ở gốc tên miền, và bạn bỏ qua được bước 2.
+
+## Bước 2: Sửa link nội bộ
+
+Đây là bước dễ quên nhất. Astro tự thêm `base` vào CSS và font mà nó build ra, nhưng không đụng tới link bạn tự viết.
+
+- Viết `/posts/xin-chao`: trình duyệt mở `<username>.github.io/posts/xin-chao` và gặp 404.
+- Viết `/<repo>/posts/xin-chao`: trình duyệt mở đúng bài.
+
+Vì CSS vẫn đúng nên trang chủ trông hoàn toàn bình thường. Phải bấm vào một link mới thấy lỗi. Blog mẫu của Astro cũng vậy: vừa đặt `base` là các link trên menu đều hỏng.
+
+Đừng gõ thẳng tên repo vào từng link, vì đổi tên repo hay chuyển sang tên miền riêng là phải sửa lại hết. Thay vào đó, tạo một hàm nhỏ trong `src/lib/url.ts`:
+
+```ts
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+export function withBase(path: string): string {
+  return `${base}${path}`;
+}
+```
+
+`import.meta.env.BASE_URL` là giá trị `base` trong config. Nếu bạn không đặt `base`, hàm trả về đường dẫn như cũ.
+
+Sau đó dùng hàm này cho mọi link nội bộ:
+
+```astro
+---
+import { withBase } from '../lib/url';
+---
+
+<a href={withBase('/')}>Trang chủ</a>
+<a href={withBase(`/posts/${post.id}`)}>{post.data.title}</a>
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+```
+
+Để tìm cho đủ, bạn tìm `href="/`, ``href={`/`` và `src="/` trong thư mục `src`. Những chỗ hay sót là logo, menu, favicon, trang 404 và link viết trong nội dung Markdown. Với blog mẫu của Astro, bạn sửa `Header.astro`, `BaseHead.astro` và `pages/blog/index.astro`. Nếu dùng RSS thì sửa thêm link trong `rss.xml.js`.
+
+Kiểm tra trên máy trước khi đưa lên:
+
+```bash
+npm run build
+npm run preview
+```
+
+Mở `http://localhost:4321/<repo>/` rồi bấm thử từng loại link. Bản preview cũng chạy dưới `base`, nên link nào thiếu sẽ báo 404 ngay tại đây.
+
+## Bước 3: Thêm GitHub workflow
+
+### Workflow là gì?
+
+Bình thường, mỗi lần sửa web bạn phải tự build rồi tự đưa file lên máy chủ. **GitHub Actions** là dịch vụ tự động hóa của GitHub, làm thay bạn những việc đó.
+
+**Workflow** là bản danh sách việc cần làm mà bạn giao cho GitHub Actions. Nó là một file YAML nằm trong thư mục `.github/workflows/` của repo. Khi có một sự kiện xảy ra, ví dụ bạn push code, GitHub mở một máy ảo và làm lần lượt các việc trong file.
+
+Trong file có vài từ bạn sẽ gặp:
+
+- **Event:** sự kiện khiến workflow chạy, ví dụ `push`.
+- **Job:** một nhóm việc, chạy trên một máy ảo.
+- **Step:** từng việc nhỏ trong job, chạy theo thứ tự.
+- **Action:** một gói làm sẵn cho việc hay lặp lại, gọi bằng `uses`. Nhờ vậy bạn không phải tự viết lệnh.
+
+Muốn tìm hiểu kỹ hơn, bạn đọc:
+
+- [Understanding GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions): các khái niệm cơ bản, nên đọc trước.
+- [Workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax): tra cứu cú pháp của file YAML.
+- [Custom workflows với GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages): phần dành riêng cho Pages.
+
+### Tạo file workflow
+
+Bạn không cần tự viết từ đầu. Tạo file `.github/workflows/deploy.yml` rồi dán nội dung dưới đây, lấy từ [tài liệu của Astro](https://docs.astro.build/en/guides/deploy/github/) và bỏ bớt chú thích:
+
+```yaml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repository using git
+        uses: actions/checkout@v7
+      - name: Install, build, and upload your site
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+```
+
+- **`on`**: chạy mỗi khi bạn push lên `main`. `workflow_dispatch` cho phép bấm chạy tay trong tab Actions.
+- **`permissions`**: cho workflow quyền đọc code và đăng lên Pages.
+- **`build`**: lấy code về, cài thư viện, build, rồi tải thư mục `dist/` lên.
+- **`deploy`**: chờ `build` xong rồi đưa web ra địa chỉ `github.io`.
+
+Nếu nhánh chính của bạn không tên là `main`, nhớ đổi ở dòng `branches`.
+
+Dùng công nghệ khác thì job `build` sẽ khác. GitHub có [workflow mẫu](https://github.com/actions/starter-workflows/tree/main/pages) cho Next.js, Nuxt, Gatsby, Hugo, Jekyll và HTML thuần.
+
+## Bước 4: Bật Pages rồi push
+
+Bật Pages trước khi push, để lần chạy đầu tiên có chỗ mà đưa web lên:
+
+1. Mở repo trên GitHub, vào **Settings → Pages**.
+2. Ở mục **Source**, chọn **GitHub Actions**.
+
+Rồi push code:
+
+```bash
+git add .
+git commit -m "Deploy to GitHub Pages"
+git push
+```
+
+Mở tab **Actions** để xem tiến trình. Khi cả `build` và `deploy` có dấu tick xanh, web đã ở `https://<username>.github.io/<repo>/`. Từ giờ, mỗi lần push lên `main` là web tự cập nhật.
+
+## Lỗi hay gặp
+
+- **Trang chủ đẹp, bấm vào link thì 404:** link nội bộ thiếu `base`. Làm lại bước 2.
+- **Mất icon trên tab trình duyệt:** link favicon thiếu `base`. Dùng `withBase('/favicon.svg')`.
+- **Trang hiện chữ nhưng không có CSS:** chưa đặt `base`, hoặc `base` khác tên repo. Kiểm tra lại bước 1.
+- **Job `deploy` báo lỗi:** có thể bạn chưa chọn Source là GitHub Actions. Làm bước 4 rồi chạy lại workflow.
+- **Job `build` báo `No lockfile found`:** commit lockfile rồi push lại.
+
+## Ưu và nhược điểm
+
+### Ưu điểm
+
+- **Miễn phí thật sự.** Với repo public, cả hosting lẫn GitHub Actions đều không mất tiền.
+- **Không cần thêm tài khoản nào.** Code và web nằm cùng một chỗ trên GitHub.
+- **Tự động cập nhật.** Cài đặt một lần, sau đó chỉ cần push.
+- **Có sẵn HTTPS** cho địa chỉ `github.io`.
+- **Dùng được [tên miền riêng](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)** nếu bạn đã mua.
+
+### Nhược điểm
+
+- **Chỉ chạy web tĩnh.** Không có server, nên không chạy được API, đăng nhập hay database ngay trên Pages.
+- **Repo phải public** nếu bạn dùng gói Free, nên ai cũng xem được code.
+- **Web nằm trong thư mục con** `/<repo>/`, nên phải lo thêm `base` và link nội bộ.
+- **Không dành cho kinh doanh.** GitHub không cho dùng Pages làm hosting miễn phí cho web bán hàng hay dịch vụ SaaS.
+- **Có [giới hạn](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits):** mỗi web tối đa 1 GB, băng thông khoảng 100 GB mỗi tháng.
+
+**Nên dùng** cho blog, portfolio, trang tài liệu hay bài tập muốn khoe với người khác. **Nên chọn chỗ khác** nếu web cần server, dùng để bán hàng, hoặc code phải để private.
+
+## Tiếp theo
+
+Code khởi đầu của trang demo nằm ở [mingtmt/blog-pages-demo](https://github.com/mingtmt/blog-pages-demo).
+
+Ở Part 2, mình sẽ đưa trang demo này lên **Vercel**, để xem có đỡ được bước nào không.
